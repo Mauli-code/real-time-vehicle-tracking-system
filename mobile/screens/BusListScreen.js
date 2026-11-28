@@ -10,6 +10,7 @@ import {
   FlatList,
   StyleSheet,
   SafeAreaView,
+  Pressable,
 } from 'react-native';
 
 // Sample bus data — DEMO ONLY, not real HRTC schedules
@@ -66,10 +67,10 @@ function StatusBadge({ status }) {
   );
 }
 
-// BusCard — renders one bus item in the list
-function BusCard({ bus }) {
+// BusCard — renders one bus item; tappable to open BusDetailsScreen
+function BusCard({ bus, onPress }) {
   return (
-    <View style={styles.card}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
       <View style={styles.cardHeader}>
         <Text style={styles.busNumber}>{bus.busNumber}</Text>
         <StatusBadge status={bus.status} />
@@ -79,13 +80,13 @@ function BusCard({ bus }) {
         <Text style={styles.arrow}> → </Text>
         {bus.destination}
       </Text>
-      <Text style={styles.busId}>ID: {bus.id}</Text>
-    </View>
+      <Text style={styles.busId}>ID: {bus.id}  •  Tap for details</Text>
+    </Pressable>
   );
 }
 
 // BusListScreen — main screen exported and used in App.js
-export default function BusListScreen() {
+export default function BusListScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
 
@@ -99,7 +100,12 @@ export default function BusListScreen() {
       <FlatList
         data={SAMPLE_BUSES}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <BusCard bus={item} />}
+        renderItem={({ item }) => (
+          <BusCard
+            bus={item}
+            onPress={() => navigation.navigate('BusDetails', { bus: item })}
+          />
+        )}
         contentContainerStyle={styles.listContent}
         // Show a message when the list is empty
         ListEmptyComponent={
@@ -148,6 +154,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: '#dde3ec',
+  },
+  cardPressed: {
+    opacity: 0.75,
   },
   cardHeader: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
@@ -21,6 +21,14 @@ export default function HomeScreen() {
           Track buses, check routes and view
           estimated arrival times.
         </Text>
+
+        {/* Navigate to the bus list */}
+        <Pressable
+          style={styles.button}
+          onPress={() => navigation.navigate('BusList')}
+        >
+          <Text style={styles.buttonText}>View All Buses →</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -58,5 +66,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#475569',
     lineHeight: 24,
+  },
+  button: {
+    marginTop: 20,
+    backgroundColor: '#1a73e8',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
