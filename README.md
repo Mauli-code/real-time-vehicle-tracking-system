@@ -1,16 +1,17 @@
 # Real-Time Vehicle Tracking System
 
-A college project that tracks the live location of government buses
-across Himachal Pradesh, displayed in a browser without any app install.
+A college project (7-day build) that tracks simulated government bus locations across Himachal Pradesh.
+Includes a web dashboard, a Node.js backend, and a React Native mobile app.
 
 ---
 
-## Technologies Used
+## Technologies
 
-| Layer    | Technology                        |
-|----------|-----------------------------------|
-| Backend  | Node.js, Express.js               |
-| Frontend | HTML, CSS, Vanilla JavaScript     |
+| Layer    | Technology |
+|----------|-----------|
+| Backend  | Node.js, Express.js |
+| Website  | HTML, CSS, Vanilla JavaScript |
+| Mobile   | React Native, Expo (JavaScript) |
 
 ---
 
@@ -19,54 +20,129 @@ across Himachal Pradesh, displayed in a browser without any app install.
 ```
 real-time-vehicle-tracking-system/
 ├── backend/
-│   ├── server.js        # Express server — API routes and static file serving
-│   ├── package.json     # Backend dependencies and npm scripts
-│   └── node_modules/    # Installed packages (not committed to Git)
+│   ├── server.js         # Express server — all API routes
+│   ├── eta.js            # Haversine ETA + traffic delay calculations
+│   ├── simulation.js     # Bus movement simulation
+│   ├── data/
+│   │   ├── buses.json    # 5 sample HP buses
+│   │   ├── stops.json    # 10 HP bus stops with GPS coordinates
+│   │   ├── routes.json   # 5 routes linking buses to stops
+│   │   ├── locations.json # Simulated GPS positions (reset to demo values)
+│   │   ├── schedules.json # 7 sample timetables
+│   │   └── traffic.json  # Simulated traffic conditions per route
+│   └── package.json
 ├── frontend/
-│   ├── index.html       # Main webpage
-│   ├── style.css        # Page styles
-│   └── script.js        # Browser-side JavaScript
-├── .gitignore           # Files and folders excluded from Git
-└── README.md            # This file
+│   ├── index.html        # Single-page web dashboard
+│   ├── style.css
+│   └── script.js         # Bus listing, search, filters, map, ETA display
+├── mobile/
+│   ├── App.js            # React Navigation stack (Home → BusList → BusDetails)
+│   ├── screens/          # HomeScreen, BusListScreen, BusDetailsScreen
+│   ├── components/       # ArrivalAlerts, NearbyStops, LiveLocation, Favourites
+│   ├── services/         # API client, notifications, storage, config
+│   ├── utils/            # Haversine distance helper
+│   └── package.json
+├── .gitignore
+└── README.md
 ```
 
 ---
 
 ## How to Run
 
-### 1. Install dependencies
+### Backend
 
 ```bash
 cd backend
 npm install
+npm start          # production
+npm run dev        # auto-restart on file changes (Node --watch)
 ```
 
-### 2. Start the server
+Server starts at **http://localhost:3000**
+The web dashboard opens automatically at that URL.
+
+### Mobile App
 
 ```bash
-# Standard mode
-npm start
-
-# Development mode — server restarts automatically when you save a file
-npm run dev
+cd mobile
+npm install
+npx expo start
 ```
 
-### 3. Open in browser
+**Configure your IP first** — edit `mobile/services/config.js` and set `API_URL` to your computer's local IP address (see comments in that file).
 
-```
-http://localhost:3000
-```
+Scan the QR code with **Expo Go** on your phone (Android or iOS).
 
 ---
 
-## API Routes
+## Key API Routes
 
-| Method | Route         | Description                        |
-|--------|---------------|------------------------------------|
-| GET    | `/api/health` | Returns `{ "status": "ok" }` to confirm the server is running |
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/health` | Server health check |
+| GET | `/api/buses` | All buses with journey status |
+| GET | `/api/buses/:id` | Single bus |
+| GET | `/api/buses/:id/route` | Bus route with ordered stops |
+| GET | `/api/buses/:id/location` | Simulated GPS location |
+| GET | `/api/buses/:id/eta` | Traffic-adjusted ETA to upcoming stops |
+| GET | `/api/buses/:id/traffic` | Traffic conditions for the bus route |
+| GET | `/api/buses/:id/schedules` | Timetables for a bus |
+| GET | `/api/stops` | All bus stops |
+| GET | `/api/stops/:id/upcoming-buses` | Buses arriving at a stop today |
+| GET | `/api/routes` | All routes with stop details |
+| GET | `/api/schedules` | All timetables |
+| GET | `/api/traffic` | All simulated traffic records |
+| GET | `/api/locations` | All simulated GPS locations |
+| POST | `/api/simulate/:busId` | Move one bus one step |
+| POST | `/api/simulate` | Move all buses one step |
+
+---
+
+## Features Implemented
+
+**Backend**
+- Express REST API with 16 endpoints
+- Simulated bus movement along routes (Haversine path stepping)
+- Automatic GPS updates every 10 seconds (setInterval)
+- Traffic-adjusted ETA calculations
+- Bus schedule and timetable data
+- Upcoming bus queries by stop and time (IST-aware)
+- Startup validation for all data files
+
+**Web Dashboard**
+- Live bus cards with journey status badges
+- Search and filter by source, destination, fuel type, status
+- View route with ordered stops
+- View simulated GPS location on OpenStreetMap
+- Traffic-adjusted ETA table with auto-refresh
+- Upcoming buses at stop selector
+- Dynamic summary statistics
+- Responsive layout (mobile + desktop)
+
+**Mobile App**
+- Stack navigation: Home → Bus List → Bus Details
+- Nearby stops using device GPS
+- Bus arrival notifications
+- Favourite buses (local storage)
+- Live location display
+- Traffic-adjusted ETA display
+
+---
+
+## Important Notes
+
+- All GPS data is **simulated** — not real HRTC tracking
+- All schedules are **sample demo data** — not official HP government timetables
+- Traffic conditions are **simulated** — not from real traffic systems
+- The system is a college project demonstrating the architecture of a real-time tracking system
 
 ---
 
 ## Project Progress
 
-- [x] Day 1 — Backend and frontend folder structure, Express server, health API
+- [x] Day 1 — Project setup, bus data API, search, filters, dashboard UI
+- [x] Day 2 — Bus stops, routes, simulated GPS, location API, map display
+- [x] Day 3 — Bus movement simulation, automatic updates, ETA calculations
+- [x] Day 4 — Schedules, traffic, sustainability data, journey status
+- [x] Day 5 — Dashboard stats, React Native mobile app with navigation
