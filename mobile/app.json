@@ -26,7 +26,8 @@
         {
           "locationWhenInUsePermission": "Allow this app to find nearby bus stops."
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }

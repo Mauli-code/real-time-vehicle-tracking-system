@@ -3,6 +3,7 @@
 // Receives the bus object via route.params from BusListScreen.
 
 import React from 'react';
+import NotificationSettings from '../components/NotificationSettings';
 import DeviceLocation from '../components/DeviceLocation';
 import ArrivalInfo from '../components/ArrivalInfo';
 import LiveLocation from '../components/LiveLocation';
@@ -88,6 +89,8 @@ export default function BusDetailsScreen({ route }) {
         {bus.id != null && <ArrivalInfo busId={bus.id} />}
 
         <DeviceLocation />
+
+        <NotificationSettings />
 
         {/* Demo data notice */}
         <Text style={styles.notice}>
