@@ -1,50 +1,50 @@
 [
   {
     "busId": "BUS001",
-    "latitude": 18.51833,
-    "longitude": 73.84632,
-    "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:58.121Z",
+    "latitude": 18.5100,
+    "longitude": 73.8600,
+    "speed": 32,
+    "lastUpdated": "2026-11-23T08:30:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   },
   {
     "busId": "BUS002",
-    "latitude": 18.4575,
-    "longitude": 73.8677,
-    "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:38.122Z",
+    "latitude": 18.4700,
+    "longitude": 73.8650,
+    "speed": 24,
+    "lastUpdated": "2026-11-23T08:45:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   },
   {
     "busId": "BUS003",
-    "latitude": 18.5158,
-    "longitude": 73.9272,
-    "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:38.123Z",
+    "latitude": 18.5120,
+    "longitude": 73.9050,
+    "speed": 18,
+    "lastUpdated": "2026-11-23T09:00:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   },
   {
     "busId": "BUS004",
-    "latitude": 18.5308,
-    "longitude": 73.8475,
-    "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:38.123Z",
+    "latitude": 18.5200,
+    "longitude": 73.8440,
+    "speed": 20,
+    "lastUpdated": "2026-11-23T09:15:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   },
   {
     "busId": "BUS005",
-    "latitude": 18.558,
-    "longitude": 73.8075,
+    "latitude": 18.5120,
+    "longitude": 73.8200,
     "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:58.121Z",
+    "lastUpdated": "2026-11-23T09:30:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   },
   {
     "busId": "BUS158A",
-    "latitude": 18.59048,
-    "longitude": 73.9401,
-    "speed": 0,
-    "lastUpdated": "2026-11-29T09:56:58.121Z",
+    "latitude": 18.5260,
+    "longitude": 73.8580,
+    "speed": 22,
+    "lastUpdated": "2026-11-23T09:00:00Z",
     "note": "SIMULATED DEMO DATA — not real GPS"
   }
 ]

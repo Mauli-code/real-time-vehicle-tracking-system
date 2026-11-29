@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,10 @@ const RADIUS_OPTIONS = [
   { label: '5 km',  value: 5   },
 ];
 
+// NearbyStops({ location })
+// Automatically searches for nearby stops when location changes.
+// Re-searches when the user changes the radius selector.
+// Prevents stale results from overwriting newer ones.
 export default function NearbyStops({ location }) {
   const [stops, setStops]       = useState([]);
   const [loading, setLoading]   = useState(false);
@@ -25,23 +29,53 @@ export default function NearbyStops({ location }) {
   const [error, setError]       = useState('');
   const [radiusKm, setRadiusKm] = useState(2);
 
-  async function loadNearbyStops() {
+  // requestIdRef prevents an older fetch from overwriting a newer one
+  const requestIdRef = useRef(0);
+
+  async function loadNearbyStops(currentLocation, currentRadius) {
+    if (!currentLocation) return;
+
+    // Increment the request counter — if a newer call is made before this
+    // one finishes, its ID will be higher, so this result gets discarded.
+    const myRequestId = ++requestIdRef.current;
+
     setLoading(true);
     setError('');
-    setStops([]);
-    setSearched(false);
 
     try {
-      const data   = await getStops();
-      const nearby = findNearbyStops(location, data, radiusKm);
+      const data = await getStops();
+
+      // Discard if a newer request has started
+      if (myRequestId !== requestIdRef.current) return;
+
+      const nearby = findNearbyStops(currentLocation, data, currentRadius);
       setStops(nearby);
       setSearched(true);
     } catch (err) {
+      if (myRequestId !== requestIdRef.current) return;
       setError(err.message || 'Unable to load bus stops.');
     } finally {
-      setLoading(false);
+      if (myRequestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }
+
+  // Auto-search when location first arrives or changes
+  useEffect(() => {
+    if (location) {
+      loadNearbyStops(location, radiusKm);
+    }
+  }, [location]);
+
+  // Re-search when radius changes (only if we already have a location)
+  useEffect(() => {
+    if (location && searched) {
+      loadNearbyStops(location, radiusKm);
+    }
+  }, [radiusKm]);
+
+  if (!location) return null;
 
   return (
     <View style={styles.container}>
@@ -63,13 +97,14 @@ export default function NearbyStops({ location }) {
         ))}
       </View>
 
+      {/* Manual refresh button */}
       <Pressable
-        style={styles.button}
+        style={[styles.button, loading && styles.disabled]}
         disabled={loading}
-        onPress={loadNearbyStops}
+        onPress={() => loadNearbyStops(location, radiusKm)}
       >
         <Text style={styles.buttonText}>
-          {loading ? 'Finding stops...' : 'Find Nearby Stops'}
+          {loading ? 'Searching...' : '↺ Refresh Nearby Stops'}
         </Text>
       </Pressable>
 
@@ -77,76 +112,77 @@ export default function NearbyStops({ location }) {
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {stops.map((stop, index) => (
-        <View key={String(stop.id ?? index)} style={styles.card}>
-          <Text style={styles.name}>
-            {index + 1}. {stop.name || stop.stopName || 'Bus Stop'}
-          </Text>
+      {/* Stop cards */}
+      {stops.map((stop, index) => {
+        const distText = stop.distance < 1
+          ? Math.round(stop.distance * 1000) + ' m'
+          : stop.distance.toFixed(2) + ' km';
 
-          <Text style={styles.distance}>
-            {stop.distance < 1
-              ? Math.round(stop.distance * 1000) + ' m'
-              : stop.distance.toFixed(2) + ' km'} away
-          </Text>
+        const mapsUrl =
+          'https://www.google.com/maps/dir/?api=1' +
+          '&destination=' + Number(stop.latitude) +
+          ',' + Number(stop.longitude) +
+          '&travelmode=walking';
 
-          {/* Show routes serving this stop */}
-          {Array.isArray(stop.servingRoutes) && stop.servingRoutes.length > 0 && (
-            <Text style={styles.routes}>
-              Routes: {stop.servingRoutes.map(r => r.routeName).join(', ')}
+        return (
+          <View key={String(stop.id ?? index)} style={styles.card}>
+            <Text style={styles.name}>
+              {index + 1}. {stop.name || 'Bus Stop'}
             </Text>
-          )}
 
-          <Pressable
-            style={[styles.button, { marginTop: 10 }]}
-            onPress={() => {
-              const url =
-                'https://www.google.com/maps/dir/?api=1' +
-                '&destination=' + stop.latitude +
-                ',' + stop.longitude +
-                '&travelmode=walking';
-              Linking.openURL(url).catch(() => {
-                setError('Unable to open Google Maps.');
-              });
-            }}
-          >
-            <Text style={styles.buttonText}>Get Walking Directions</Text>
-          </Pressable>
-        </View>
-      ))}
+            <Text style={styles.distance}>📍 {distText} away (straight-line)</Text>
 
-      {searched && stops.length === 0 && (
+            {Array.isArray(stop.servingRoutes) && stop.servingRoutes.length > 0 && (
+              <Text style={styles.routes}>
+                Routes: {stop.servingRoutes.map(r => r.routeName).join(', ')}
+              </Text>
+            )}
+
+            <Pressable
+              style={[styles.button, { marginTop: 10 }]}
+              onPress={() =>
+                Linking.openURL(mapsUrl).catch(() =>
+                  setError('Unable to open Google Maps.')
+                )
+              }
+            >
+              <Text style={styles.buttonText}>Get Walking Directions</Text>
+            </Pressable>
+          </View>
+        );
+      })}
+
+      {searched && !loading && stops.length === 0 && (
         <Text style={styles.note}>
-          No known bus stops within {radiusKm < 1 ? (radiusKm * 1000) + ' m' : radiusKm + ' km'} of your location.
+          No known bus stops within{' '}
+          {radiusKm < 1 ? radiusKm * 1000 + ' m' : radiusKm + ' km'} of your location.
         </Text>
       )}
 
-      <Text style={styles.note}>Straight-line distance, not road distance.</Text>
-      <Text style={styles.note}>Distances are calculated on your device.</Text>
+      <Text style={styles.note}>Distances are straight-line, not road distance.</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { marginTop: 16 },
-  title: { fontSize: 18, fontWeight: 'bold', color: '#1a73e8', marginBottom: 10 },
-  label: { fontSize: 13, color: '#555', marginBottom: 6 },
-  radRow: { flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' },
-  radBtn: {
-    paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: 20, borderWidth: 1, borderColor: '#1a73e8',
-  },
+  title:   { fontSize: 18, fontWeight: 'bold', color: '#1a73e8', marginBottom: 10 },
+  label:   { fontSize: 13, color: '#555', marginBottom: 6 },
+  radRow:  { flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' },
+  radBtn:  { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: '#1a73e8' },
   radBtnActive: { backgroundColor: '#1a73e8' },
-  radText: { fontSize: 13, color: '#1a73e8' },
-  radTextActive: { color: '#fff', fontWeight: '600' },
-  button: { backgroundColor: '#2563eb', padding: 12, borderRadius: 8 },
+  radText:      { fontSize: 13, color: '#1a73e8' },
+  radTextActive:{ color: '#fff', fontWeight: '600' },
+  button:  { backgroundColor: '#2563eb', padding: 12, borderRadius: 8 },
+  disabled:{ opacity: 0.5 },
   buttonText: { color: '#ffffff', textAlign: 'center', fontWeight: 'bold' },
   card: {
     backgroundColor: '#ffffff', padding: 14, borderRadius: 8,
     marginTop: 10, borderWidth: 1, borderColor: '#dde3ec',
   },
-  name: { fontSize: 15, fontWeight: 'bold' },
+  name:     { fontSize: 15, fontWeight: 'bold' },
   distance: { color: '#15803d', marginTop: 6 },
-  routes: { fontSize: 12, color: '#555', marginTop: 4 },
-  error: { color: '#dc2626', marginTop: 10 },
-  note: { fontSize: 12, color: '#666666', marginTop: 10 },
+  routes:   { fontSize: 12, color: '#555', marginTop: 4 },
+  error:    { color: '#dc2626', marginTop: 10 },
+  note:     { fontSize: 12, color: '#666666', marginTop: 10 },
 });
