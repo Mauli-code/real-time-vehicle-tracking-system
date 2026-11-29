@@ -28,3 +28,27 @@ export async function getBusLocation(busId) {
 
   return await response.json();
 }
+
+export async function getBusETA(busId) {
+  const response = await fetch(
+    API_URL + '/buses/' + encodeURIComponent(busId) + '/eta'
+  );
+
+  if (!response.ok) {
+    throw new Error('Unable to load ETA');
+  }
+
+  return await response.json();
+}
+
+export async function getBusTraffic(busId) {
+  const response = await fetch(
+    API_URL + '/buses/' + encodeURIComponent(busId) + '/traffic'
+  );
+
+  if (!response.ok) {
+    throw new Error('Unable to load traffic');
+  }
+
+  return await response.json();
+}

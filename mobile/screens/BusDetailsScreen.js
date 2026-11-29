@@ -3,6 +3,7 @@
 // Receives the bus object via route.params from BusListScreen.
 
 import React from 'react';
+import ArrivalInfo from '../components/ArrivalInfo';
 import LiveLocation from '../components/LiveLocation';
 import FavouriteButton from '../components/FavouriteButton';
 import {
@@ -82,6 +83,8 @@ export default function BusDetailsScreen({ route }) {
         {bus.id != null && <FavouriteButton busId={bus.id} />}
 
         {bus.id != null && <LiveLocation busId={bus.id} />}
+
+        {bus.id != null && <ArrivalInfo busId={bus.id} />}
 
         {/* Demo data notice */}
         <Text style={styles.notice}>
