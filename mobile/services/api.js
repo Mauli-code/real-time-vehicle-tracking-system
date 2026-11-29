@@ -16,3 +16,15 @@ export async function getBuses() {
 
   return buses;
 }
+
+export async function getBusLocation(busId) {
+  const response = await fetch(
+    API_URL + '/buses/' + encodeURIComponent(busId) + '/location'
+  );
+
+  if (!response.ok) {
+    throw new Error('Unable to load bus location');
+  }
+
+  return await response.json();
+}
