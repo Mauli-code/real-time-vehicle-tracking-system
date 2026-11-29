@@ -37,9 +37,9 @@ export default function ArrivalInfo({ busId }) {
             setTraffic(results[1]);
             setError('');
           }
-        } catch {
+        } catch (error) {
           if (active) {
-            setError('Unable to refresh arrival information.');
+            setError(error.message || 'Unable to refresh arrival information.');
           }
         } finally {
           busy = false;

@@ -22,8 +22,8 @@ export default function BusListScreen({ navigation }) {
     try {
       const data = await getBuses();
       setBuses(data);
-    } catch (err) {
-      setError('Unable to connect to the server.');
+    } catch (error) {
+      setError(error.message || 'Unable to connect to the server.');
     } finally {
       setLoading(false);
     }

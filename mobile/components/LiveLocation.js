@@ -30,9 +30,9 @@ export default function LiveLocation({ busId }) {
             setLocation(data);
             setError('');
           }
-        } catch {
+        } catch (error) {
           if (active) {
-            setError('Unable to refresh location.');
+            setError(error.message || 'Unable to refresh location.');
           }
         } finally {
           busy = false;
