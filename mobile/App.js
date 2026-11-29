@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { useState as useViewingState } from 'react';
 import ArrivalAlertMonitor from './components/ArrivalAlertMonitor';
+import NotificationNavigation from './components/NotificationNavigation';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HomeScreen      from './screens/HomeScreen';
@@ -40,6 +41,7 @@ export default function App() {
       onStateChange={updateCurrentScreen}
     >
       <ArrivalAlertMonitor viewingBusId={viewingBusId} />
+      <NotificationNavigation navigationRef={navigationRef} />
       <StatusBar style="light" />
       <Stack.Navigator
         initialRouteName="Home"

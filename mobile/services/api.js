@@ -45,3 +45,11 @@ export async function getStops() {
 
   return stops;
 }
+
+export async function getBusById(busId) {
+  const data = await request(
+    '/buses/' + encodeURIComponent(busId)
+  );
+
+  return data?.bus || data;
+}
