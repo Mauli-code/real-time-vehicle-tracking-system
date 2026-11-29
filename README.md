@@ -1,8 +1,14 @@
 # Real-Time Vehicle Tracking System
 
-A college project (7-day build) that tracks simulated PMPML bus locations across Pune city.
-All bus routes, timings, GPS positions and traffic conditions are **simulated demo data** — not official PMPML live data.
-Includes a web dashboard, a Node.js backend, and a React Native mobile app.
+Real-Time Vehicle Tracking System is a smart transportation application that helps passengers check bus availability, upcoming timings, current bus locations, estimated arrival times and nearby bus stops.
+
+The system also provides traffic delay information, fuel types, emission standards, favourite buses and arrival alerts.
+
+The project uses Node.js, Express.js, JavaScript, React Native, Expo and PostgreSQL. The backend is deployed on Render, and the Android application is available as an APK.
+
+Pune is used as the prototype city, with simulated GPS and traffic data to demonstrate the proposed transportation system.
+
+> **Note:** All bus routes, timings, GPS positions and traffic conditions are **simulated demo data** — not official PMPML live data.
 
 ---
 
@@ -11,6 +17,7 @@ Includes a web dashboard, a Node.js backend, and a React Native mobile app.
 | Layer    | Technology |
 |----------|-----------|
 | Backend  | Node.js, Express.js |
+| Database | PostgreSQL (Supabase) |
 | Website  | HTML, CSS, Vanilla JavaScript |
 | Mobile   | React Native, Expo (JavaScript) |
 
