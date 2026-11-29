@@ -31,3 +31,17 @@ export async function getBusTraffic(busId) {
     '/buses/' + encodeURIComponent(busId) + '/traffic'
   );
 }
+
+export async function getStops() {
+  const data = await request('/stops');
+
+  const stops = Array.isArray(data)
+    ? data
+    : data?.stops;
+
+  if (!Array.isArray(stops)) {
+    throw new Error('Invalid bus stop data.');
+  }
+
+  return stops;
+}

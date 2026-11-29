@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import * as Location from 'expo-location';
+import NearbyStops from './NearbyStops';
 
 export default function DeviceLocation() {
   const [location, setLocation] = useState(null);
@@ -113,6 +114,8 @@ export default function DeviceLocation() {
                 : 'Unavailable'
             }
           </Text>
+
+          <NearbyStops location={location} />
 
           <Pressable onPress={() => setLocation(null)}>
             <Text style={styles.clear}>Clear Location</Text>
