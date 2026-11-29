@@ -86,32 +86,38 @@ Scan the QR code with **Expo Go**.
 3. Run `backend/supabase/seed.sql` (imports all demo data)
 4. Go to **Project Settings → Database → Connection string (URI)** and copy it
 
-### 2. Vercel (Backend + Website)
+### 2. Render (Backend + Website)
 
-1. Install Vercel CLI: `npm i -g vercel`
-2. From the project root, run: `vercel`
-3. In the Vercel dashboard (**Settings → Environment Variables**), set:
+1. Push this repository to GitHub (already done)
+2. Create a new **Web Service** at [render.com](https://render.com)
+3. Connect your GitHub repository
+4. Set the following:
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+5. Add these **Environment Variables** in the Render dashboard:
 
 | Variable | Value |
 |----------|-------|
 | `DATABASE_URL` | Supabase connection URI from step 1 |
 | `NODE_ENV` | `production` |
 
-4. Deploy: `vercel --prod`
+6. Click **Deploy**
 
-Your API is live at `https://<your-project>.vercel.app/api/buses`
-The website is served at `https://<your-project>.vercel.app`
+Your API is live at `https://<your-service>.onrender.com/api/buses`
 
-> In production, `POST /api/simulate` returns 403 (data mutation disabled)
-> and bus positions are calculated per-request (no background timers).
+To serve the website from Render too, add a **Static Site** service pointing at the `frontend/` folder, or serve it directly from the Express backend (already configured via `express.static`).
+
+> The simulation runs continuously on Render (persistent process).
+> `POST /api/simulate` endpoints are available for manual testing.
 
 ### 3. Mobile APK (Expo EAS)
 
 1. Install EAS CLI: `npm install -g eas-cli`
 2. Log in: `eas login`
-3. In the Expo dashboard, set the environment variable:
+3. In the Expo dashboard, add the environment variable:
    - **Name:** `EXPO_PUBLIC_API_URL`
-   - **Value:** `https://<your-project>.vercel.app/api`
+   - **Value:** `https://<your-service>.onrender.com/api`
 4. Build:
 ```bash
 cd mobile
@@ -121,7 +127,7 @@ Download the APK from the EAS build page and install on your phone.
 
 > **Never** commit `.env` files or database keys. The `.gitignore`
 > already excludes them. Only `DATABASE_URL` is needed server-side
-> (Vercel environment variables) — no keys are embedded in the
+> (Render environment variables) — no keys are embedded in the
 > mobile or web code.
 
 ---

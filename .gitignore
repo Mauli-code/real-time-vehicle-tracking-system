@@ -7,8 +7,12 @@ mobile/node_modules/
 
 # Environment variable files — never commit these
 .env
+.env.local
 backend/.env
 mobile/.env
 
 # Expo generated folders
 mobile/.expo/
+
+# Vercel deploy artifacts (not needed for Render)
+.vercel/

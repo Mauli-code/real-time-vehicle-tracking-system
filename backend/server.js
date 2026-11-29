@@ -1,20 +1,15 @@
 // server.js
 // server.js
-// This is the main backend file.
-// It creates an Express web server, serves the frontend files,
-// and provides API routes for the application.
-//
-// In production (Vercel): uses Supabase via db.js, deterministic simulation.
-// In development: uses local JSON files and setInterval simulation.
+// Main backend file for the Real-Time Vehicle Tracking System.
+// Runs on Render (or locally) as a standard Node.js + Express server.
+// Uses Supabase (DATABASE_URL) in production, local JSON files in development.
 
-// Load .env file in development (dotenv is optional — not installed by default)
-try { require('dotenv').config(); } catch (_) { /* dotenv not installed — ok for Vercel */ }
+// Load .env file when present (useful for local development)
+try { require('dotenv').config(); } catch (_) { /* dotenv not installed — ok */ }
 
 const express = require('express'); // Load the Express library
 const path = require('path');       // Built-in Node.js module for handling file paths
 const fs = require('fs');           // Built-in Node.js module for reading files
-
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 const app = express(); // Create an Express application
 const PORT = process.env.PORT || 3000;
@@ -795,38 +790,31 @@ app.get('/api/buses/:id/eta', (req, res) => {
 });
 
 // --- Simulation API ---
-// POST /api/simulate endpoints are only available in development.
-// In production, bus positions are computed deterministically per-request.
+// POST /api/simulate endpoints let you manually trigger a movement step.
+// In production on Render these still work but are not needed for demos
+// because the automatic setInterval simulation handles movement.
 
-if (!IS_PRODUCTION) {
-  // Moves a single bus one step along its route (dev only).
-  app.post('/api/simulate/:busId', (req, res) => {
-    const busId = req.params.busId;
-    const result = simulation.moveBus(busId);
-    if (!result) {
-      return res.status(404).json({ error: 'Could not simulate movement for bus: ' + busId });
-    }
-    simulation.reloadData();
-    res.json(result);
-  });
+// Moves a single bus one step along its route.
+app.post('/api/simulate/:busId', (req, res) => {
+  const busId = req.params.busId;
+  const result = simulation.moveBus(busId);
+  if (!result) {
+    return res.status(404).json({ error: 'Could not simulate movement for bus: ' + busId });
+  }
+  simulation.reloadData();
+  res.json(result);
+});
 
-  // Moves ALL buses one step (dev only).
-  app.post('/api/simulate', (req, res) => {
-    const results = simulation.runAllBuses();
-    simulation.reloadData();
-    res.json(results);
-  });
-} else {
-  // In production: return a clear message instead of modifying data
-  app.post('/api/simulate/:busId', (req, res) =>
-    res.status(403).json({ error: 'Manual simulation is disabled in production.' }));
-  app.post('/api/simulate', (req, res) =>
-    res.status(403).json({ error: 'Manual simulation is disabled in production.' }));
-}
+// Moves ALL buses one step.
+app.post('/api/simulate', (req, res) => {
+  const results = simulation.runAllBuses();
+  simulation.reloadData();
+  res.json(results);
+});
 
 // --- Start the Server ---
-// In development: start the HTTP server and begin automatic simulation.
-// In production (Vercel): module.exports is used — app.listen is not called.
+// Render (and local dev) both run this as a persistent process.
+// Bind to 0.0.0.0 so Render can reach it from outside the container.
 
 const SIMULATION_INTERVAL = 10000;
 let simulationTimer = null;
@@ -850,22 +838,20 @@ function stopSimulation() {
   }
 }
 
-// Vercel exports the Express app directly — no app.listen needed.
-// Local dev starts the server normally.
-if (require.main === module) {
-  const server = app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-    if (!IS_PRODUCTION) startSimulation();
+// Start the HTTP server and begin the simulation.
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server is running at http://0.0.0.0:${PORT}`);
+  startSimulation();
+});
+
+// Graceful shutdown — stop the simulation timer before exiting.
+function shutdown(signal) {
+  console.log('\nReceived ' + signal + '. Shutting down...');
+  stopSimulation();
+  server.close(() => {
+    console.log('HTTP server closed. Goodbye.');
+    process.exit(0);
   });
-
-  function shutdown(signal) {
-    console.log('\nReceived ' + signal + '. Shutting down...');
-    stopSimulation();
-    server.close(() => { console.log('HTTP server closed. Goodbye.'); process.exit(0); });
-  }
-  process.on('SIGINT',  () => shutdown('SIGINT'));
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
-
-// Export the app for Vercel serverless deployment
-module.exports = app;
+process.on('SIGINT',  () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
