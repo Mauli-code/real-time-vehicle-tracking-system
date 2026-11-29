@@ -3,6 +3,7 @@
 // Receives the bus object via route.params from BusListScreen.
 
 import React from 'react';
+import FavouriteButton from '../components/FavouriteButton';
 import {
   View,
   Text,
@@ -76,6 +77,8 @@ export default function BusDetailsScreen({ route }) {
             <Text style={[styles.value, { color: statusColour }]}>{bus.status}</Text>
           </View>
         </View>
+
+        {bus.id != null && <FavouriteButton busId={bus.id} />}
 
         {/* Demo data notice */}
         <Text style={styles.notice}>
