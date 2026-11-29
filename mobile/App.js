@@ -4,7 +4,9 @@
 
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { useState as useViewingState } from 'react';
+import ArrivalAlertMonitor from './components/ArrivalAlertMonitor';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HomeScreen      from './screens/HomeScreen';
@@ -16,9 +18,28 @@ import BusDetailsScreen from './screens/BusDetailsScreen';
 //   Stack.Screen    — defines each screen with a name and component
 const Stack = createNativeStackNavigator();
 
+const navigationRef = createNavigationContainerRef();
+
 export default function App() {
+  const [viewingBusId, setViewingBusId] = useViewingState(null);
+
+  function updateCurrentScreen() {
+    const route = navigationRef.getCurrentRoute();
+
+    setViewingBusId(
+      route?.name === 'BusDetails'
+        ? route.params?.bus?.id ?? null
+        : null
+    );
+  }
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={updateCurrentScreen}
+      onStateChange={updateCurrentScreen}
+    >
+      <ArrivalAlertMonitor viewingBusId={viewingBusId} />
       <StatusBar style="light" />
       <Stack.Navigator
         initialRouteName="Home"
