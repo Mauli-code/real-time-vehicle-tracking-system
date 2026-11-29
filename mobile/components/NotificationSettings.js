@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import React, { useState } from 'react';
 
 import {
@@ -19,6 +22,52 @@ export default function NotificationSettings() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+
+
+  useEffect(() => {
+    let active = true;
+
+    async function refreshPermission() {
+      try {
+        const permission =
+          await Notifications.getPermissionsAsync();
+
+        if (!active) return;
+
+        setEnabled(permission.granted);
+        setShowSettings(
+          !permission.granted && !permission.canAskAgain
+        );
+
+        setStatus(
+          permission.granted
+            ? 'Notifications enabled.'
+            : 'Notifications are not enabled.'
+        );
+
+        setError(false);
+      } catch {
+        if (active) {
+          setError(true);
+          setStatus('Unable to check notification permission.');
+        }
+      }
+    }
+
+    refreshPermission();
+
+    const subscription = AppState.addEventListener(
+      'change',
+      state => {
+        if (state === 'active') refreshPermission();
+      }
+    );
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
 
   async function requestPermission() {
     setLoading(true);
