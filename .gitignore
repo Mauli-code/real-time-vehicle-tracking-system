@@ -5,9 +5,10 @@ mobile/node_modules/
 # macOS system file
 .DS_Store
 
-# Environment variable files — will hold secrets later
+# Environment variable files — never commit these
 .env
 backend/.env
+mobile/.env
 
 # Expo generated folders
 mobile/.expo/

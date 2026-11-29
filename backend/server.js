@@ -1,14 +1,23 @@
 // server.js
+// server.js
 // This is the main backend file.
 // It creates an Express web server, serves the frontend files,
 // and provides API routes for the application.
+//
+// In production (Vercel): uses Supabase via db.js, deterministic simulation.
+// In development: uses local JSON files and setInterval simulation.
+
+// Load .env file in development (dotenv is optional — not installed by default)
+try { require('dotenv').config(); } catch (_) { /* dotenv not installed — ok for Vercel */ }
 
 const express = require('express'); // Load the Express library
 const path = require('path');       // Built-in Node.js module for handling file paths
 const fs = require('fs');           // Built-in Node.js module for reading files
 
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
 const app = express(); // Create an Express application
-const PORT = 3000;     // The port the server will listen on
+const PORT = process.env.PORT || 3000;
 
 // --- Load Bus Data ---
 // Read buses.json once when the server starts and store it in memory.
@@ -786,93 +795,53 @@ app.get('/api/buses/:id/eta', (req, res) => {
 });
 
 // --- Simulation API ---
-// Moves a single bus one step along its route.
-// Returns the movement result — previous and new coordinates.
-//
-// Example: POST /api/simulate/BUS001
-// Use POST (not GET) because this action changes data on the server.
-app.post('/api/simulate/:busId', (req, res) => {
-  const busId = req.params.busId;
+// POST /api/simulate endpoints are only available in development.
+// In production, bus positions are computed deterministically per-request.
 
-  // Call moveBus() from simulation.js
-  const result = simulation.moveBus(busId);
+if (!IS_PRODUCTION) {
+  // Moves a single bus one step along its route (dev only).
+  app.post('/api/simulate/:busId', (req, res) => {
+    const busId = req.params.busId;
+    const result = simulation.moveBus(busId);
+    if (!result) {
+      return res.status(404).json({ error: 'Could not simulate movement for bus: ' + busId });
+    }
+    simulation.reloadData();
+    res.json(result);
+  });
 
-  if (!result) {
-    return res.status(404).json({ error: 'Could not simulate movement for bus: ' + busId });
-  }
-
-  // Reload the locations data so subsequent GET /api/locations calls
-  // return the updated coordinates written by simulation.js
-  simulation.reloadData();
-
-  res.json(result);
-});
-
-// POST /api/simulate
-// Moves ALL buses one step along their routes.
-// Returns an array of movement results.
-app.post('/api/simulate', (req, res) => {
-  const results = simulation.runAllBuses();
-
-  // Reload data so GET /api/locations reflects the new positions
-  simulation.reloadData();
-
-  res.json(results);
-});
+  // Moves ALL buses one step (dev only).
+  app.post('/api/simulate', (req, res) => {
+    const results = simulation.runAllBuses();
+    simulation.reloadData();
+    res.json(results);
+  });
+} else {
+  // In production: return a clear message instead of modifying data
+  app.post('/api/simulate/:busId', (req, res) =>
+    res.status(403).json({ error: 'Manual simulation is disabled in production.' }));
+  app.post('/api/simulate', (req, res) =>
+    res.status(403).json({ error: 'Manual simulation is disabled in production.' }));
+}
 
 // --- Start the Server ---
-// Begin listening for incoming requests on port 3000.
-// Once the server is ready, we start the automatic location simulation.
+// In development: start the HTTP server and begin automatic simulation.
+// In production (Vercel): module.exports is used — app.listen is not called.
 
-// SIMULATION_INTERVAL controls how often bus positions are updated (in milliseconds).
-// 10000 = 10 seconds. Easy to change for testing or demos.
 const SIMULATION_INTERVAL = 10000;
-
-// simulationTimer holds the ID returned by setInterval().
-// We store it so we can stop the timer cleanly when the server shuts down.
-// null means the timer is not running yet.
 let simulationTimer = null;
 
-// startSimulation()
-// Starts a repeating timer that calls simulation.runAllBuses() every
-// SIMULATION_INTERVAL milliseconds.
-//
-// setInterval(callback, delay) is a built-in Node.js function.
-// It runs the callback function repeatedly, waiting 'delay' ms between each run.
-// It returns a timer ID that we can pass to clearInterval() to stop it.
-//
-// We check simulationTimer !== null first to make sure we do not accidentally
-// start two timers running at the same time (which would cause double updates).
 function startSimulation() {
-  if (simulationTimer !== null) {
-    console.log('Simulation is already running. Not starting a second timer.');
-    return;
-  }
-
+  if (simulationTimer !== null) return;
   simulationTimer = setInterval(function () {
-    // Move every bus one step along its route
     const results = simulation.runAllBuses();
-
-    // Print a short summary to the terminal so you can see it working
-    const moving   = results.filter(function (r) { return r.status === 'moving'; }).length;
-    const arrived  = results.filter(function (r) { return r.status === 'arrived_at_stop'; }).length;
-    const finished = results.filter(function (r) { return r.status === 'at_destination'; }).length;
-
-    console.log(
-      '[Simulation] ' + new Date().toLocaleTimeString() +
-      ' — moved: ' + moving +
-      ', arrived at stop: ' + arrived +
-      ', at destination: ' + finished
-    );
+    const moving  = results.filter(r => r.status === 'moving').length;
+    console.log('[Simulation] ' + new Date().toLocaleTimeString() + ' — moved: ' + moving);
   }, SIMULATION_INTERVAL);
-
   console.log('✔ Automatic bus simulation started (interval: ' + SIMULATION_INTERVAL / 1000 + 's)');
   console.log('  NOTE: All location updates are SIMULATED DEMO DATA — not real GPS.');
 }
 
-// stopSimulation()
-// Stops the repeating timer by passing the timer ID to clearInterval().
-// After this call, runAllBuses() will no longer be called automatically.
 function stopSimulation() {
   if (simulationTimer !== null) {
     clearInterval(simulationTimer);
@@ -881,26 +850,22 @@ function stopSimulation() {
   }
 }
 
-// Start the Express server, then start the simulation inside the callback.
-// The callback runs only once — after the server has successfully bound to PORT.
-// Starting the simulation here ensures the server is ready before updates begin.
-const server = app.listen(PORT, () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
-  startSimulation();
-});
-
-// Handle graceful shutdown.
-// SIGINT  is sent when you press Ctrl+C in the terminal.
-// SIGTERM is sent by process managers (e.g. when deploying to a server).
-// We stop the simulation timer and close the HTTP server cleanly before exiting.
-function shutdown(signal) {
-  console.log('\nReceived ' + signal + '. Shutting down...');
-  stopSimulation();
-  server.close(function () {
-    console.log('HTTP server closed. Goodbye.');
-    process.exit(0);
+// Vercel exports the Express app directly — no app.listen needed.
+// Local dev starts the server normally.
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+    if (!IS_PRODUCTION) startSimulation();
   });
+
+  function shutdown(signal) {
+    console.log('\nReceived ' + signal + '. Shutting down...');
+    stopSimulation();
+    server.close(() => { console.log('HTTP server closed. Goodbye.'); process.exit(0); });
+  }
+  process.on('SIGINT',  () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-process.on('SIGINT',  function () { shutdown('SIGINT');  });
-process.on('SIGTERM', function () { shutdown('SIGTERM'); });
+// Export the app for Vercel serverless deployment
+module.exports = app;

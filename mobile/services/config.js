@@ -1,15 +1,19 @@
 // services/config.js
-// Backend API address for the mobile app.
+// API base URL configuration.
 //
-// HOW TO SET THIS FOR YOUR DEVICE:
-//   1. Find your computer's local IP address:
-//      - macOS:   System Settings → Wi-Fi → Details, or run `ipconfig getifaddr en0`
-//      - Windows: run `ipconfig` and look for "IPv4 Address"
-//   2. Replace the IP below with your computer's IP.
-//   3. Make sure the backend server is running (cd backend && npm start).
+// PRODUCTION: Set EXPO_PUBLIC_API_URL in your EAS project environment variables:
+//   https://expo.dev → Project → Environment variables
+//   Name: EXPO_PUBLIC_API_URL
+//   Value: https://your-project.vercel.app/api
 //
-// For the Android emulator you can use: http://10.0.2.2:3000/api
-// For the iOS simulator you can use:    http://localhost:3000/api
-// For a real phone on the same Wi-Fi:    http://<your-computer-IP>:3000/api
+// LOCAL DEVELOPMENT: Edit LOCAL_API_URL below to match your computer's IP:
+//   - Android emulator: http://10.0.2.2:3000/api
+//   - iOS simulator:    http://localhost:3000/api
+//   - Real phone (same Wi-Fi): http://<your-local-IP>:3000/api
 
-export const API_URL = "http://10.254.200.203:3000/api";
+const LOCAL_API_URL = 'http://10.254.200.203:3000/api';
+
+// EXPO_PUBLIC_ variables are inlined at build time by Expo.
+// Falls back to LOCAL_API_URL when not set.
+export const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || LOCAL_API_URL;

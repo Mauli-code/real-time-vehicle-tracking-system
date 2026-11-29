@@ -49,35 +49,80 @@ real-time-vehicle-tracking-system/
 
 ---
 
-## How to Run
+## How to Run (Local Development)
 
 ### Backend
 
 ```bash
 cd backend
 npm install
-npm start          # production
-npm run dev        # auto-restart on file changes (Node --watch)
+npm run dev
 ```
 
-Server starts at **http://localhost:3000**
-The web dashboard opens automatically at that URL.
+Server starts at **http://localhost:3000** with automatic simulation.
 
 ### Mobile App
 
+Edit `mobile/services/config.js` and set `LOCAL_API_URL` to your machine's IP:
+- Android emulator: `http://10.0.2.2:3000/api`
+- Real phone (same Wi-Fi): `http://<your-local-IP>:3000/api`
+
+Then:
 ```bash
 cd mobile
 npm install
 npx expo start
 ```
+Scan the QR code with **Expo Go**.
 
-**Configure your IP first** — edit `mobile/services/config.js` and set `API_URL` to your computer's local IP address (see comments in that file).
-The backend server must be running and on the same Wi-Fi network as your phone.
+---
 
-For the **Android emulator**: use `http://10.0.2.2:3000/api`
-For a **real phone**: use `http://<your-computer-local-IP>:3000/api`
+## Deployment Guide
 
-Scan the QR code with **Expo Go** on your phone (Android or iOS).
+### 1. Supabase (Database)
+
+1. Create a free project at [supabase.com](https://supabase.com)
+2. Open **SQL Editor** and run `backend/supabase/schema.sql` (creates all 6 tables + RLS policies)
+3. Run `backend/supabase/seed.sql` (imports all demo data)
+4. Go to **Project Settings → Database → Connection string (URI)** and copy it
+
+### 2. Vercel (Backend + Website)
+
+1. Install Vercel CLI: `npm i -g vercel`
+2. From the project root, run: `vercel`
+3. In the Vercel dashboard (**Settings → Environment Variables**), set:
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | Supabase connection URI from step 1 |
+| `NODE_ENV` | `production` |
+
+4. Deploy: `vercel --prod`
+
+Your API is live at `https://<your-project>.vercel.app/api/buses`
+The website is served at `https://<your-project>.vercel.app`
+
+> In production, `POST /api/simulate` returns 403 (data mutation disabled)
+> and bus positions are calculated per-request (no background timers).
+
+### 3. Mobile APK (Expo EAS)
+
+1. Install EAS CLI: `npm install -g eas-cli`
+2. Log in: `eas login`
+3. In the Expo dashboard, set the environment variable:
+   - **Name:** `EXPO_PUBLIC_API_URL`
+   - **Value:** `https://<your-project>.vercel.app/api`
+4. Build:
+```bash
+cd mobile
+eas build --platform android --profile preview
+```
+Download the APK from the EAS build page and install on your phone.
+
+> **Never** commit `.env` files or database keys. The `.gitignore`
+> already excludes them. Only `DATABASE_URL` is needed server-side
+> (Vercel environment variables) — no keys are embedded in the
+> mobile or web code.
 
 ---
 
@@ -108,8 +153,9 @@ Scan the QR code with **Expo Go** on your phone (Android or iOS).
 
 **Backend**
 - Express REST API with 16 endpoints
-- Simulated bus movement along routes (Haversine path stepping)
-- Automatic GPS updates every 10 seconds (setInterval)
+- Production: Supabase (PostgreSQL) via `db.js`; Development: local JSON files
+- Deterministic per-request GPS simulation in production (no background timers)
+- Automatic GPS updates every 10 seconds in local development
 - Traffic-adjusted ETA calculations
 - Bus schedule and timetable data
 - Upcoming bus queries by stop and time (IST-aware)
