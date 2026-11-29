@@ -1,6 +1,7 @@
 # Real-Time Vehicle Tracking System
 
-A college project (7-day build) that tracks simulated government bus locations across Himachal Pradesh.
+A college project (7-day build) that tracks simulated PMPML bus locations across Pune city.
+All bus routes, timings, GPS positions and traffic conditions are **simulated demo data** — not official PMPML live data.
 Includes a web dashboard, a Node.js backend, and a React Native mobile app.
 
 ---
@@ -24,8 +25,8 @@ real-time-vehicle-tracking-system/
 │   ├── eta.js            # Haversine ETA + traffic delay calculations
 │   ├── simulation.js     # Bus movement simulation
 │   ├── data/
-│   │   ├── buses.json    # 5 sample HP buses
-│   │   ├── stops.json    # 10 HP bus stops with GPS coordinates
+│   │   ├── buses.json    # 6 sample PMPML-inspired Pune buses
+│   │   ├── stops.json    # 18 Pune bus stops with GPS coordinates
 │   │   ├── routes.json   # 5 routes linking buses to stops
 │   │   ├── locations.json # Simulated GPS positions (reset to demo values)
 │   │   ├── schedules.json # 7 sample timetables
@@ -71,6 +72,10 @@ npx expo start
 ```
 
 **Configure your IP first** — edit `mobile/services/config.js` and set `API_URL` to your computer's local IP address (see comments in that file).
+The backend server must be running and on the same Wi-Fi network as your phone.
+
+For the **Android emulator**: use `http://10.0.2.2:3000/api`
+For a **real phone**: use `http://<your-computer-local-IP>:3000/api`
 
 Scan the QR code with **Expo Go** on your phone (Android or iOS).
 
@@ -133,7 +138,7 @@ Scan the QR code with **Expo Go** on your phone (Android or iOS).
 ## Important Notes
 
 - All GPS data is **simulated** — not real HRTC tracking
-- All schedules are **sample demo data** — not official HP government timetables
+- All schedules are **sample demo data** — not official PMPML timetables
 - Traffic conditions are **simulated** — not from real traffic systems
 - The system is a college project demonstrating the architecture of a real-time tracking system
 

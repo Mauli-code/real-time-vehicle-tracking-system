@@ -43,10 +43,15 @@ export default function DeviceLocation() {
 
       const result =
         await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.High,
         });
 
       setLocation(result.coords);
+
+      if (result.coords.accuracy == null ||
+          result.coords.accuracy > 100) {
+        setError('GPS accuracy is low. Move outdoors and enable precise location.');
+      }
 
     } catch {
       setError('Unable to get location. Please try again.');
@@ -70,7 +75,7 @@ export default function DeviceLocation() {
         accessibilityRole="button"
       >
         <Text style={styles.buttonText}>
-          {loading ? 'Finding location...' : 'Get My Location'}
+          {loading ? 'Finding location...' : 'Get / Refresh My Location'}
         </Text>
       </Pressable>
 

@@ -21,7 +21,7 @@ export function calculateDistance(lat1, lon1, lat2, lon2) {
   return radius * c;
 }
 
-export function findNearbyStops(location, stops) {
+export function findNearbyStops(location, stops, radiusKm = Infinity) {
   return stops
     .filter(stop =>
       stop.latitude != null &&
@@ -40,6 +40,7 @@ export function findNearbyStops(location, stops) {
         Number(stop.longitude)
       ),
     }))
+    .filter(stop => stop.distance <= radiusKm)
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 5);
 }

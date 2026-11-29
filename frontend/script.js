@@ -626,7 +626,12 @@ async function refreshLocationDisplay() {
     // Update the map only if coordinates changed
     updateMapFrame(loc);
 
-    updateTrackingStatus('🟢 Simulated tracking active — updates every 10s', 'status-active');
+    updateTrackingStatus(
+      loc.speed > 0
+        ? '🟢 Simulated tracking active — updates every 10s'
+        : 'Bus stationary — checking location every 10s',
+      loc.speed > 0 ? 'status-active' : 'status-updating'
+    );
 
     // Also refresh the ETA section — reuse the same tick (no extra timer)
     refreshETADisplay(busIdAtStart);
@@ -691,7 +696,7 @@ async function showLocation(busId) {
 
     const statusHTML =
       '<p id="trackingStatus" class="tracking-status status-active">' +
-        '🟢 Simulated tracking active — updates every 10s' +
+        (loc.speed > 0 ? '🟢 Simulated tracking active — updates every 10s' : 'Bus stationary — checking location every 10s') +
       '</p>';
 
     locationPanelContent.innerHTML =
@@ -918,7 +923,7 @@ function buildUpcomingHTML(data) {
   // No upcoming buses today
   if (upcoming.length === 0) {
     return headerHTML +
-      '<p class="upcoming-empty">No upcoming buses at this stop today.</p>';
+      '<p class="upcoming-empty">No remaining buses in today’s demo schedule. Try another bus stop.</p>';
   }
 
   // Build table rows — one per upcoming bus
@@ -969,7 +974,7 @@ async function findUpcomingBuses() {
   // No stop selected
   if (!stopId) {
     upcomingContainer.innerHTML =
-      '<p class="upcoming-error">Please select a bus stop first.</p>';
+      '<p class="upcoming-empty">Select a bus stop to view upcoming buses.</p>';
     return;
   }
 
@@ -1117,13 +1122,13 @@ function buildMapHTML(loc) {
         '</a>' +
       '</div>' +
 
-      '<p class="map-notice">ℹ️ Internet connection required to load the map.</p>' +
+      '<p class="map-notice">ℹ️ Internet required. If the map is blank, use Open in OpenStreetMap.</p>' +
 
       '<iframe ' +
         'class="map-frame" ' +
         'src="'  + embedUrl + '" ' +
         'title="Simulated bus location map" ' +
-        'loading="lazy" ' +
+        'loading="eager" ' +
         'referrerpolicy="no-referrer">' +
       '</iframe>' +
 

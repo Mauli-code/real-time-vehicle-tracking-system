@@ -1,82 +1,146 @@
 [
   {
     "id": "STOP001",
-    "name": "Shimla Bus Stand",
-    "city": "Shimla",
-    "latitude": 31.1048,
-    "longitude": 77.1734,
-    "note": "DEMO DATA"
+    "name": "Swargate Bus Stop",
+    "city": "Swargate",
+    "latitude": 18.5018,
+    "longitude": 73.8636,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP002",
-    "name": "Solan Bus Stand",
-    "city": "Solan",
-    "latitude": 30.9045,
-    "longitude": 77.0967,
-    "note": "DEMO DATA"
+    "name": "Katraj Bus Stop",
+    "city": "Katraj",
+    "latitude": 18.4575,
+    "longitude": 73.8677,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP003",
-    "name": "Bilaspur Bus Stand",
-    "city": "Bilaspur",
-    "latitude": 31.3391,
-    "longitude": 76.7604,
-    "note": "DEMO DATA"
+    "name": "Kothrud Bus Stop",
+    "city": "Kothrud",
+    "latitude": 18.5074,
+    "longitude": 73.8077,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP004",
-    "name": "Mandi Bus Stand",
-    "city": "Mandi",
-    "latitude": 31.7085,
-    "longitude": 76.9319,
-    "note": "DEMO DATA"
+    "name": "Deccan Bus Stop",
+    "city": "Deccan",
+    "latitude": 18.5164,
+    "longitude": 73.8412,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP005",
-    "name": "Kullu Bus Stand",
-    "city": "Kullu",
-    "latitude": 31.9579,
-    "longitude": 77.1095,
-    "note": "DEMO DATA"
+    "name": "Shivajinagar Bus Stop",
+    "city": "Shivajinagar",
+    "latitude": 18.5308,
+    "longitude": 73.8475,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP006",
-    "name": "Manali Bus Stand",
-    "city": "Manali",
-    "latitude": 32.2396,
-    "longitude": 77.1887,
-    "note": "DEMO DATA"
+    "name": "Pune Station Bus Stop",
+    "city": "Pune Station",
+    "latitude": 18.5289,
+    "longitude": 73.8744,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP007",
-    "name": "Dharamshala Bus Stand",
-    "city": "Dharamshala",
-    "latitude": 32.2190,
-    "longitude": 76.3234,
-    "note": "DEMO DATA"
+    "name": "Hadapsar Bus Stop",
+    "city": "Hadapsar",
+    "latitude": 18.5089,
+    "longitude": 73.926,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP008",
-    "name": "Kangra Bus Stand",
-    "city": "Kangra",
-    "latitude": 32.0998,
-    "longitude": 76.2691,
-    "note": "DEMO DATA"
+    "name": "Magarpatta Bus Stop",
+    "city": "Magarpatta",
+    "latitude": 18.5158,
+    "longitude": 73.9272,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP009",
-    "name": "Hamirpur Bus Stand",
-    "city": "Hamirpur",
-    "latitude": 31.6862,
-    "longitude": 76.5214,
-    "note": "DEMO DATA"
+    "name": "Baner Bus Stop",
+    "city": "Baner",
+    "latitude": 18.559,
+    "longitude": 73.7868,
+    "note": "PUNE DEMO DATA"
   },
   {
     "id": "STOP010",
-    "name": "Una Bus Stand",
-    "city": "Una",
-    "latitude": 31.4685,
-    "longitude": 76.2694,
-    "note": "DEMO DATA"
+    "name": "Aundh Bus Stop",
+    "city": "Aundh",
+    "latitude": 18.558,
+    "longitude": 73.8075,
+    "note": "PUNE DEMO DATA"
+  },
+  {
+    "id": "STOP158A1",
+    "name": "Manapa",
+    "city": "Manapa",
+    "latitude": 18.5225,
+    "longitude": 73.856,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A3",
+    "name": "Ruby Hall",
+    "city": "Ruby Hall",
+    "latitude": 18.533,
+    "longitude": 73.877,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A4",
+    "name": "Bund Garden",
+    "city": "Bund Garden",
+    "latitude": 18.54,
+    "longitude": 73.886,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A5",
+    "name": "Yerawada",
+    "city": "Yerawada",
+    "latitude": 18.55,
+    "longitude": 73.891,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A6",
+    "name": "Nagpur Chawl",
+    "city": "Nagpur Chawl",
+    "latitude": 18.56,
+    "longitude": 73.905,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A7",
+    "name": "Lohegaon",
+    "city": "Lohegaon",
+    "latitude": 18.598,
+    "longitude": 73.927,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A8",
+    "name": "Dadachi Padal",
+    "city": "Dadachi Padal",
+    "latitude": 18.607,
+    "longitude": 73.952,
+    "note": "Approximate Pune demo location"
+  },
+  {
+    "id": "STOP158A9",
+    "name": "Diamond Water Park",
+    "city": "Diamond Water Park",
+    "latitude": 18.611,
+    "longitude": 73.962,
+    "note": "Approximate Pune demo location"
   }
 ]

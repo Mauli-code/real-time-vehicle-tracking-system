@@ -1151,3 +1151,13 @@ body {
   background-color: #e8f5e9;
   color: #1b5e20;
 }
+
+/* Map display improvement */
+.map-frame {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  background-color: #f1f5f9;
+  border: 0;
+  color-scheme: light;
+}

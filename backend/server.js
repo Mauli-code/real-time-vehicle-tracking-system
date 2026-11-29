@@ -346,15 +346,22 @@ app.get('/api/buses/:id', (req, res) => {
 
 // GET /api/stops
 // Returns the full list of all bus stops as a JSON array.
-// Example response: [ { "id": "STOP001", "name": "Shimla Bus Stand", ... }, ... ]
+// Example response: [ { "id": "STOP001", "name": "Swargate Bus Stop", ... }, ... ]
 app.get('/api/stops', (req, res) => {
-  res.json(stops);
+  // Enrich each stop with the routes that serve it
+  const enriched = stops.map(function (stop) {
+    const servingRoutes = routes
+      .filter(function (r) { return r.stopIds.includes(stop.id); })
+      .map(function (r) { return { id: r.id, routeName: r.routeName }; });
+    return Object.assign({}, stop, { servingRoutes: servingRoutes });
+  });
+  res.json(enriched);
 });
 
 // GET /api/stops/:id
 // Returns a single bus stop whose id matches the value in the URL.
 //
-// Example: GET /api/stops/STOP001  →  returns Shimla Bus Stand
+// Example: GET /api/stops/STOP001  →  returns Swargate Bus Stop
 // Example: GET /api/stops/STOP999  →  returns 404 { "error": "Stop not found" }
 app.get('/api/stops/:id', (req, res) => {
   const stopId = req.params.id;                            // Read the id from the URL
@@ -400,7 +407,7 @@ app.get('/api/routes', (req, res) => {
 // GET /api/routes/:id
 // Returns one route by ID, with its ordered stop details included.
 //
-// Example: GET /api/routes/ROUTE001  →  Shimla-Manali route with 4 stops
+// Example: GET /api/routes/ROUTE001  →  Swargate-Pune Station route with 4 stops
 // Example: GET /api/routes/ROUTE999  →  404 { "error": "Route not found" }
 app.get('/api/routes/:id', (req, res) => {
   const routeId = req.params.id;
@@ -598,7 +605,7 @@ app.get('/api/stops/:id/upcoming-buses', (req, res) => {
       scheduledDeparture: stopTiming.departureTime,
       minsUntilArrival: minsUntilArrival,
       available:        bus.available,
-      note:             'SAMPLE DEMO DATA — not official HRTC schedule'
+      note:             'SAMPLE DEMO DATA — not official PMPML schedule'
     });
   });
 
